@@ -1,11 +1,12 @@
-import { ComponentInfo } from '../types';
+import { ComponentInfo, GeneratedFile } from '../types';
 
-export const generateSvelte = (info: ComponentInfo, style: string): string => {
+export const generateSvelte = (info: ComponentInfo, style: string): GeneratedFile[] => {
 	const { name, useTypes, props, emits, examples } = info;
 	const isTS = useTypes;
 
+	let content = '';
 	if (style === 'Svelte 5') {
-		return `<script${isTS ? ' lang="ts"' : ''}>
+		content = `<script${isTS ? ' lang="ts"' : ''}>
 \tlet { 
 ${props.map(p => `\t\t${p.name} = ${p.defaultValue}`).join(',\n')}${emits.length ? ',\n' : ''}${emits.map(e => `\t\t${e.name}`).join(',\n')}
 \t} = $props();
@@ -21,7 +22,7 @@ ${examples.useTemplateVars ? `\tlet count = $state(0);\n` : ''}${examples.useCom
 ${examples.useTemplateVars ? `\t<p>Count: {count}</p>\n\t<button onclick={increment}>Increment</button>\n` : ''}${emits.map(e => `\t<button onclick={() => ${e.name}()}>${e.name}</button>`).join('\n')}
 </div>`;
 	} else {
-		return `<script${isTS ? ' lang="ts"' : ''}>
+		content = `<script${isTS ? ' lang="ts"' : ''}>
 	import { ${examples.useLifecycle ? 'onMount, ' : ''}createEventDispatcher } from 'svelte';
 
 ${props.map(p => `\texport let ${p.name}${isTS ? `: ${p.type}` : ''} = ${p.defaultValue};`).join('\n')}
@@ -38,6 +39,12 @@ ${examples.useTemplateVars ? `\tlet count = 0;\n` : ''}${examples.useComputed ? 
 ${examples.useTemplateVars ? `\t<p>Count: {count}</p>\n\t<button on:click={increment}>Increment</button>\n` : ''}${emits.map(e => `\t<button on:click={() => dispatch('${e.name}')}>${e.name}</button>`).join('\n')}
 </div>`;
 	}
+
+	return [{
+		name: `${name}.svelte`,
+		language: 'html',
+		content
+	}];
 };
 
 export const generateSvelteUsage = (info: ComponentInfo): string => {

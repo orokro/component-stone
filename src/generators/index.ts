@@ -1,4 +1,4 @@
-import { ComponentInfo, Framework } from '../types';
+import { ComponentInfo, Framework, GeneratedFile } from '../types';
 import { generateReact, generateReactUsage } from './react';
 import { generateVue, generateVueUsage } from './vue';
 import { generateAngular, generateAngularUsage } from './angular';
@@ -6,7 +6,7 @@ import { generateSvelte, generateSvelteUsage } from './svelte';
 import { generateSolid, generateSolidUsage } from './solid';
 import { generateWebComponents, generateWebUsage } from './webcomponents';
 
-export const getFrameworkCode = (info: ComponentInfo, framework: Framework, subStyle: string): string => {
+export const getFrameworkCode = (info: ComponentInfo, framework: Framework, subStyle: string): GeneratedFile[] => {
 	switch (framework) {
 		case 'react':
 			return generateReact(info, subStyle as any);
@@ -21,7 +21,11 @@ export const getFrameworkCode = (info: ComponentInfo, framework: Framework, subS
 		case 'web':
 			return generateWebComponents(info, subStyle);
 		default:
-			return `// Generator for ${framework} (${subStyle}) coming soon!\n\nexport const ${info.name} = () => {};`;
+			return [{
+				name: `${info.name}.txt`,
+				language: 'text',
+				content: `// Generator for ${framework} (${subStyle}) coming soon!\n\nexport const ${info.name} = () => {};`
+			}];
 	}
 };
 

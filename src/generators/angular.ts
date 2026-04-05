@@ -1,20 +1,23 @@
-import { ComponentInfo } from '../types';
+import { ComponentInfo, GeneratedFile } from '../types';
 
-export const generateAngular = (info: ComponentInfo, style: string): string => {
+export const generateAngular = (info: ComponentInfo, style: string): GeneratedFile[] => {
 	const { name, useTypes, props, emits, examples } = info;
 	const isTS = useTypes;
+	const ext = isTS ? 'ts' : 'js';
+	const compName = name.toLowerCase();
 
 	if (style === 'v17+') {
-		// Modern Angular with Signals
-		return `@Component({
-	selector: 'app-${name.toLowerCase()}',
+		return [
+			{
+				name: `${compName}.component.${ext}`,
+				language: isTS ? 'typescript' : 'javascript',
+				content: `import { Component, input, output, signal, computed, afterNextRender } from '@angular/core';
+
+@Component({
+	selector: 'app-${compName}',
 	standalone: true,
-	template: \`
-		<div class="${name.toLowerCase()}-container">
-			<h1>{{ title() }}</h1>
-${examples.useTemplateVars ? `\t\t\t<p>Count: {{ count() }}</p>\n\t\t\t<button (click)="increment()">Increment</button>\n` : ''}${emits.map(e => `\t\t\t<button (click)="${e.name}.emit()">${e.name}</button>`).join('\n')}
-		</div>
-	\`
+	templateUrl: './${compName}.component.html',
+	styleUrl: './${compName}.component.css'
 })
 export class ${name}Component {
 ${props.map(p => `\t${p.name} = input${isTS ? `<${p.type}>` : ''}(${p.defaultValue});`).join('\n')}
@@ -25,17 +28,33 @@ ${examples.useLifecycle ? `\tconstructor() {\n\t\tafterNextRender(() => console.
 	increment() {
 		this.count.update(c => c + 1);
 	}
-}`;
+}`
+			},
+			{
+				name: `${compName}.component.html`,
+				language: 'html',
+				content: `<div class="${compName}-container">
+	<h1>{{ title() }}</h1>
+${examples.useTemplateVars ? `\t<p>Count: {{ count() }}</p>\n\t<button (click)="increment()">Increment</button>\n` : ''}${emits.map(e => `\t<button (click)="${e.name}.emit()">${e.name}</button>`).join('\n')}
+</div>`
+			},
+			{
+				name: `${compName}.component.css`,
+				language: 'css',
+				content: `.${compName}-container {\n\tpadding: 1rem;\n}`
+			}
+		];
 	} else if (style === 'v16-') {
-		// Classic Angular
-		return `@Component({
-	selector: 'app-${name.toLowerCase()}',
-	template: \`
-		<div class="${name.toLowerCase()}-container">
-			<h1>{{ title }}</h1>
-${examples.useTemplateVars ? `\t\t\t<p>Count: {{ count }}</p>\n\t\t\t<button (click)="increment()">Increment</button>\n` : ''}${emits.map(e => `\t\t\t<button (click)="${e.name}.emit()">${e.name}</button>`).join('\n')}
-		</div>
-	\`
+		return [
+			{
+				name: `${compName}.component.${ext}`,
+				language: isTS ? 'typescript' : 'javascript',
+				content: `import { Component, Input, Output, EventEmitter, OnInit } from '@angular/core';
+
+@Component({
+	selector: 'app-${compName}',
+	templateUrl: './${compName}.component.html',
+	styleUrls: ['./${compName}.component.css']
 })
 export class ${name}Component implements OnInit {
 ${props.map(p => `\t@Input() ${p.name}${isTS ? `: ${p.type}` : ''} = ${p.defaultValue};`).join('\n')}
@@ -50,16 +69,29 @@ ${emits.map(e => `\t@Output() ${e.name} = new EventEmitter<void>();`).join('\n')
 \tincrement() {
 \t\tthis.count++;
 \t}
-}`;
+}`
+			},
+			{
+				name: `${compName}.component.html`,
+				language: 'html',
+				content: `<div class="${compName}-container">
+	<h1>{{ title }}</h1>
+${examples.useTemplateVars ? `\t<p>Count: {{ count }}</p>\n\t<button (click)="increment()">Increment</button>\n` : ''}${emits.map(e => `\t<button (click)="${e.name}.emit()">${e.name}</button>`).join('\n')}
+</div>`
+			},
+			{
+				name: `${compName}.component.css`,
+				language: 'css',
+				content: `.${compName}-container {\n\tpadding: 1rem;\n}`
+			}
+		];
 	} else {
-		// AngularJS
-		return `angular.module('app').component('${name.toLowerCase()}', {
-	template: \`
-		<div class="${name.toLowerCase()}-container">
-			<h1>{{ $ctrl.title }}</h1>
-${examples.useTemplateVars ? `\t\t\t<p>Count: {{ $ctrl.count }}</p>\n\t\t\t<button ng-click="$ctrl.increment()">Increment</button>\n` : ''}${emits.map(e => `\t\t\t<button ng-click="$ctrl.${e.name}()">${e.name}</button>`).join('\n')}
-		</div>
-	\`,
+		return [
+			{
+				name: `${compName}.js`,
+				language: 'javascript',
+				content: `angular.module('app').component('${compName}', {
+	templateUrl: '${compName}.html',
 	bindings: {
 ${props.map(p => `\t\t${p.name}: '<'`).join(',\n')}${emits.length ? ',\n' : ''}${emits.map(e => `\t\t${e.name}: '&'`).join(',\n')}
 	},
@@ -72,7 +104,17 @@ ${props.map(p => `\t\t${p.name}: '<'`).join(',\n')}${emits.length ? ',\n' : ''}$
 			console.log('${name} started');
 		};
 	}
-});`;
+});`
+			},
+			{
+				name: `${compName}.html`,
+				language: 'html',
+				content: `<div class="${compName}-container">
+	<h1>{{ $ctrl.title }}</h1>
+${examples.useTemplateVars ? `\t<p>Count: {{ $ctrl.count }}</p>\n\t<button ng-click="$ctrl.increment()">Increment</button>\n` : ''}${emits.map(e => `\t<button ng-click="$ctrl.${e.name}()">${e.name}</button>`).join('\n')}
+</div>`
+			}
+		];
 	}
 };
 

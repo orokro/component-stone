@@ -1,9 +1,10 @@
-import { ComponentInfo } from '../types';
+import { ComponentInfo, GeneratedFile } from '../types';
 
-export const generateReact = (info: ComponentInfo, style: 'function' | 'class'): string => {
+export const generateReact = (info: ComponentInfo, style: 'function' | 'class'): GeneratedFile[] => {
 	const { name, useTypes, props, emits, examples } = info;
 	const isTS = useTypes;
 
+	let content = '';
 	if (style === 'function') {
 		const propType = isTS ? `interface ${name}Props {\n${props.map(p => `\t${p.name}${p.isRequired ? '' : '?'}: ${p.type};`).join('\n')}\n}\n\n` : '';
 		
@@ -17,7 +18,7 @@ export const generateReact = (info: ComponentInfo, style: 'function' | 'class'):
 			hooks += `\tconst computedValue = useMemo(() => {\n\t\treturn 'computed result';\n\t}, []);\n\n`;
 		}
 
-		return `import React, { ${examples.useLifecycle ? 'useEffect, ' : ''}${examples.useComputed ? 'useMemo, ' : ''}useState } from 'react';
+		content = `import React, { ${examples.useLifecycle ? 'useEffect, ' : ''}${examples.useComputed ? 'useMemo, ' : ''}useState } from 'react';
 
 ${propType}export const ${name}${isTS ? `: React.FC<${name}Props>` : ''} = ({ ${props.map(p => p.name).join(', ')} }) => {
 ${examples.useTemplateVars ? `\tconst [count, setCount] = useState(0);\n\n` : ''}${hooks}${emitsHandlers}
@@ -34,7 +35,7 @@ ${examples.useTemplateVars ? `\t\t\t<p>Count: {count}</p>\n\t\t\t<button onClick
 		const propType = isTS ? `interface ${name}Props {\n${props.map(p => `\t${p.name}${p.isRequired ? '' : '?'}: ${p.type};`).join('\n')}\n}\n\n` : '';
 		const stateType = isTS ? `interface ${name}State {\n\tcount: number;\n}\n\n` : '';
 
-		return `import React, { Component } from 'react';
+		content = `import React, { Component } from 'react';
 
 ${propType}${stateType}export class ${name} extends Component${isTS ? `<${name}Props, ${name}State>` : ''} {
 	constructor(props${isTS ? `: ${name}Props` : ''}) {
@@ -59,6 +60,12 @@ ${examples.useTemplateVars ? `\t\t\t\t<p>Count: {count}</p>\n\t\t\t\t<button onC
 	}
 }`;
 	}
+
+	return [{
+		name: `${name}.${isTS ? 'tsx' : 'jsx'}`,
+		language: isTS ? 'typescript' : 'javascript',
+		content
+	}];
 };
 
 export const generateReactUsage = (info: ComponentInfo): string => {

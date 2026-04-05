@@ -1,12 +1,12 @@
-import { ComponentInfo } from '../types';
+import { ComponentInfo, GeneratedFile } from '../types';
 
-export const generateSolid = (info: ComponentInfo): string => {
+export const generateSolid = (info: ComponentInfo): GeneratedFile[] => {
 	const { name, useTypes, props, emits, examples } = info;
 	const isTS = useTypes;
 
 	const propType = isTS ? `interface ${name}Props {\n${props.map(p => `\t${p.name}${p.isRequired ? '' : '?'}: ${p.type};`).join('\n')}\n}\n\n` : '';
 
-	return `import { ${examples.useTemplateVars ? 'createSignal, ' : ''}${examples.useComputed ? 'createMemo, ' : ''}${examples.useLifecycle ? 'onMount, ' : ''}mergeProps } from 'solid-js';
+	const content = `import { ${examples.useTemplateVars ? 'createSignal, ' : ''}${examples.useComputed ? 'createMemo, ' : ''}${examples.useLifecycle ? 'onMount, ' : ''}mergeProps } from 'solid-js';
 
 ${propType}export const ${name} = (props${isTS ? `: ${name}Props` : ''}) => {
 	const merged = mergeProps({ ${props.map(p => `${p.name}: ${p.defaultValue}`).join(', ')} }, props);
@@ -19,6 +19,12 @@ ${examples.useTemplateVars ? `\t\t\t<p>Count: {count()}</p>\n\t\t\t<button onCli
 		</div>
 	);
 };`;
+
+	return [{
+		name: `${name}.${isTS ? 'tsx' : 'jsx'}`,
+		language: isTS ? 'typescript' : 'javascript',
+		content
+	}];
 };
 
 export const generateSolidUsage = (info: ComponentInfo): string => {

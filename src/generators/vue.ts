@@ -1,14 +1,15 @@
-import { ComponentInfo } from '../types';
+import { ComponentInfo, GeneratedFile } from '../types';
 
-export const generateVue = (info: ComponentInfo, style: 'options' | 'composition'): string => {
+export const generateVue = (info: ComponentInfo, style: 'options' | 'composition'): GeneratedFile[] => {
 	const { name, useTypes, props, emits, examples } = info;
 	const isTS = useTypes;
 
+	let content = '';
 	if (style === 'composition') {
 		const propType = isTS ? `interface Props {\n${props.map(p => `\t${p.name}${p.isRequired ? '' : '?'}: ${p.type};`).join('\n')}\n}\n\n` : '';
 		const emitsType = isTS ? `const emit = defineEmits<{\n${emits.map(e => `\t(e: '${e.name}'): void;`).join('\n')}\n}>();` : `const emit = defineEmits([${emits.map(e => `'${e.name}'`).join(', ')}]);`;
 
-		return `<script setup${isTS ? ' lang="ts"' : ''}>
+		content = `<script setup${isTS ? ' lang="ts"' : ''}>
 import { ${examples.useComputed ? 'computed, ' : ''}${examples.useLifecycle ? 'onMounted, onUnmounted, ' : ''}${examples.useTemplateVars ? 'ref' : ''} } from 'vue';
 
 ${propType}const props = withDefaults(defineProps<Props>(), {
@@ -37,7 +38,7 @@ ${examples.useTemplateVars ? `\t\t<p>Count: {{ count }}</p>\n\t\t<button @click=
 		// Options API
 		const propTypes = props.map(p => `\t\t${p.name}: {\n\t\t\ttype: ${p.type.charAt(0).toUpperCase() + p.type.slice(1)},\n\t\t\trequired: ${p.isRequired},\n\t\t\tdefault: ${p.defaultValue}\n\t\t}`).join(',\n');
 
-		return `<script${isTS ? ' lang="ts"' : ''}>
+		content = `<script${isTS ? ' lang="ts"' : ''}>
 import { defineComponent } from 'vue';
 
 export default defineComponent({
@@ -64,6 +65,12 @@ ${examples.useTemplateVars ? `\t\t<p>Count: {{ count }}</p>\n\t\t<button @click=
 	</div>
 </template>`;
 	}
+
+	return [{
+		name: `${name}.vue`,
+		language: 'html',
+		content
+	}];
 };
 
 export const generateVueUsage = (info: ComponentInfo): string => {

@@ -18,7 +18,7 @@ export const FrameworkTab: React.FC<Props> = ({ info, framework, theme }) => {
 		setActiveStyle(styles[0]);
 	}, [framework]);
 
-	const code = getFrameworkCode(info, framework, activeStyle);
+	const files = getFrameworkCode(info, framework, activeStyle);
 	const usage = getFrameworkUsage(info, framework);
 
 	const syntaxTheme = theme.isDark ? vscDarkPlus : prism;
@@ -37,18 +37,31 @@ export const FrameworkTab: React.FC<Props> = ({ info, framework, theme }) => {
 				))}
 			</div>
 
-			<div className="code-block">
-				<div className="code-header">
-					<h3>{framework.toUpperCase()} IMPLEMENTATION</h3>
+			{files.map((file, idx) => (
+				<div className="code-block" key={file.name + idx}>
+					<div className="code-header">
+						<h3 style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+							<span style={{ 
+								fontSize: '10px', 
+								padding: '2px 6px', 
+								backgroundColor: 'var(--color-purple)', 
+								color: 'white', 
+								borderRadius: '4px' 
+							}}>
+								{file.language.toUpperCase()}
+							</span>
+							{file.name}
+						</h3>
+					</div>
+					<SyntaxHighlighter 
+						language={file.language} 
+						style={syntaxTheme}
+						customStyle={{ margin: 0, padding: '1.5rem', fontSize: '0.9rem' }}
+					>
+						{file.content}
+					</SyntaxHighlighter>
 				</div>
-				<SyntaxHighlighter 
-					language={framework === 'vue' || framework === 'web' ? 'html' : 'tsx'} 
-					style={syntaxTheme}
-					customStyle={{ margin: 0, padding: '1.5rem', fontSize: '0.9rem' }}
-				>
-					{code}
-				</SyntaxHighlighter>
-			</div>
+			))}
 
 			<div className="code-block">
 				<div className="code-header">

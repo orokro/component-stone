@@ -38,6 +38,12 @@ export interface Theme {
 	secondary: string;
 }
 
+export interface GeneratedFile {
+	name: string;
+	language: string;
+	content: string;
+}
+
 export const THEMES: Theme[] = [
 	{ id: 'light-clean', name: 'Clean Light', isDark: false, primary: '#00ABAE', secondary: '#8963CF' },
 	{ id: 'dark-neon', name: 'Neon Night', isDark: true, primary: '#00ABAE', secondary: '#A5E63F' },
