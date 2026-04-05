@@ -119,8 +119,23 @@ ${examples.useTemplateVars ? `\t<p>Count: {{ $ctrl.count }}</p>\n\t<button ng-cl
 };
 
 export const generateAngularUsage = (info: ComponentInfo): string => {
-	const { name, props } = info;
-	return `<app-${name.toLowerCase()} 
-${props.map(p => `\t[${p.name}]="${p.name}Val"`).join('\n')}
-></app-${name.toLowerCase()}>`;
+	const { name, props, emits, examples } = info;
+	const compName = name.toLowerCase();
+
+	const propBindings = props.map(p => `\t[${p.name}]="${p.name}Val"`).join('\n');
+	const eventBindings = examples.useEvents 
+		? emits.map(e => `\t(${e.name})="on${e.name.charAt(0).toUpperCase() + e.name.slice(1)}($event)"`).join('\n')
+		: '';
+
+	return `<!-- Template Usage -->
+<app-${compName} 
+${propBindings}
+${eventBindings}
+></app-${compName}>
+
+${examples.useEvents ? `
+/* Component Logic */
+onEventHandler(event: any) {
+\tconsole.log('Angular event captured:', event);
+}` : ''}`;
 };

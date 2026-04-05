@@ -48,8 +48,30 @@ ${examples.useTemplateVars ? `\t<p>Count: {count}</p>\n\t<button on:click={incre
 };
 
 export const generateSvelteUsage = (info: ComponentInfo): string => {
-	const { name, props } = info;
-	return `<${name} 
-${props.map(p => `\t${p.name}={${p.name}Val}`).join('\n')}
-/>`;
+	const { name, props, emits, examples } = info;
+	
+	const propBindings = props.map(p => `\t${p.name}={${p.name}Val}`).join('\n');
+	const eventBindingsSvelte4 = examples.useEvents 
+		? emits.map(e => `\ton:${e.name}={handle${e.name.charAt(0).toUpperCase() + e.name.slice(1)}}`).join('\n')
+		: '';
+	const eventBindingsSvelte5 = examples.useEvents 
+		? emits.map(e => `\t${e.name}={handle${e.name.charAt(0).toUpperCase() + e.name.slice(1)}}`).join('\n')
+		: '';
+
+	return `<!-- Svelte 4 Usage -->
+<${name} 
+${propBindings}
+${eventBindingsSvelte4}
+/>
+
+<!-- Svelte 5 Usage -->
+<${name} 
+${propBindings}
+${eventBindingsSvelte5}
+/>
+
+${examples.useEvents ? `
+<script>
+\tconst handleEvent = (e) => console.log('Event:', e);
+</script>` : ''}`;
 };

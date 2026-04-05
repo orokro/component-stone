@@ -85,8 +85,19 @@ customElements.define('${compName}-component', ${name});`
 };
 
 export const generateWebUsage = (info: ComponentInfo): string => {
-	const { name, props } = info;
-	return `<${name.toLowerCase()}-component 
-${props.map(p => `\t${p.name}='${p.defaultValue}'`).join('\n')}
-></${name.toLowerCase()}-component>`;
+	const { name, props, emits, examples } = info;
+	const tag = `${name.toLowerCase()}-component`;
+
+	const propBindings = props.map(p => `\t${p.name}='${p.defaultValue}'`).join('\n');
+
+	return `<!-- HTML Usage -->
+<${tag} 
+${propBindings}
+></${tag}>
+
+${examples.useEvents ? `
+<script>
+\tconst el = document.querySelector('${tag}');
+${emits.map(e => `\tel.addEventListener('${e.name}', (e) => console.log('${e.name} fired!', e.detail));`).join('\n')}
+</script>` : ''}`;
 };

@@ -28,8 +28,20 @@ ${examples.useTemplateVars ? `\t\t\t<p>Count: {count()}</p>\n\t\t\t<button onCli
 };
 
 export const generateSolidUsage = (info: ComponentInfo): string => {
-	const { name, props } = info;
-	return `<${name} 
-${props.map(p => `\t${p.name}={${p.name}Val()}`).join('\n')}
-/>`;
+	const { name, props, emits, examples } = info;
+	
+	const propBindings = props.map(p => `\t${p.name}={${p.name}Val()}`).join('\n');
+	const eventBindings = examples.useEvents 
+		? emits.map(e => `\ton${e.name.charAt(0).toUpperCase() + e.name.slice(1)}={handle${e.name}}`).join('\n')
+		: '';
+
+	return `<!-- SolidJS Usage -->
+<${name} 
+${propBindings}
+${eventBindings}
+/>
+
+${examples.useEvents ? `
+/* Logic */
+const handleEvent = (e) => console.log('Solid event:', e);` : ''}`;
 };

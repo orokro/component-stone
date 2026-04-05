@@ -74,13 +74,25 @@ ${examples.useTemplateVars ? `\t\t<p>Count: {{ count }}</p>\n\t\t<button @click=
 };
 
 export const generateVueUsage = (info: ComponentInfo): string => {
-	const { name, props, examples } = info;
+	const { name, props, emits, examples } = info;
 	
 	const staticProps = props.map(p => `${p.name}=${p.defaultValue}`).join(' ');
 	const dynamicProps = props.map(p => `:${p.name}="${p.name}Val"`).join(' ');
+	const eventProps = examples.useEvents 
+		? emits.map(e => `@${e.name}="handle${e.name.charAt(0).toUpperCase() + e.name.slice(1)}"`).join(' ')
+		: '';
 
 	return `<!-- Static Usage -->
 <${name} ${staticProps} />
 
-${examples.useDynamicProps ? `<!-- Dynamic Usage -->\n<${name} ${dynamicProps} />` : ''}`;
+${examples.useDynamicProps ? `<!-- Dynamic Usage -->\n<${name} ${dynamicProps} ${eventProps} />` : ''}
+
+${examples.useEvents ? `<!-- Event Handling -->
+<script setup>
+const handleEvent = (data) => console.log('Emitted:', data);
+</script>
+
+<template>
+	<${name} ${eventProps} />
+</template>` : ''}`;
 };
