@@ -18,12 +18,12 @@ ${props.map(p => `\t${p.name}: ${p.defaultValue}`).join(',\n')}
 
 ${emitsType}
 
-${examples.useTemplateVars ? `const count = ref(0);\n` : ''}${examples.useComputed ? `const computedValue = computed(() => 'computed result');\n` : ''}${examples.useLifecycle ? `\nonMounted(() => console.log('${name} mounted'));\nonUnmounted(() => console.log('${name} unmounted'));\n` : ''}
+${examples.useTemplateVars ? `const count = ref(0);\n` : ''}${examples.useRefs ? `const containerRef = ref${isTS ? '<HTMLElement | null>' : ''}(null);\n` : ''}${examples.useComputed ? `const computedValue = computed(() => 'computed result');\n` : ''}${examples.useLifecycle ? `\nonMounted(() => console.log('${name} mounted', ${examples.useRefs ? 'containerRef.value' : ''}));\nonUnmounted(() => console.log('${name} unmounted'));\n` : ''}
 ${emits.map(e => `const on${e.name.charAt(0).toUpperCase() + e.name.slice(1)} = () => emit('${e.name}');`).join('\n')}
 </script>
 
 <template>
-	<div class="${name.toLowerCase()}-container">
+	<div ref="${examples.useRefs ? 'containerRef' : ''}" class="${name.toLowerCase()}-container">
 		<h1>{{ title || '${name}' }}</h1>
 ${examples.useTemplateVars ? `\t\t<p>Count: {{ count }}</p>\n\t\t<button @click="count++">Increment</button>\n` : ''}${emits.map(e => `\t\t<button @click="on${e.name.charAt(0).toUpperCase() + e.name.slice(1)}">${e.name}</button>`).join('\n')}
 	</div>

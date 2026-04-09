@@ -18,6 +18,7 @@ export interface ExampleData {
 	useTemplateVars: boolean;
 	useDynamicProps: boolean;
 	useEvents: boolean;
+	useRefs: boolean;
 }
 
 export interface ComponentInfo {

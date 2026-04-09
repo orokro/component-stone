@@ -11,13 +11,13 @@ export const generateSvelte = (info: ComponentInfo, style: string): GeneratedFil
 ${props.map(p => `\t\t${p.name} = ${p.defaultValue}`).join(',\n')}${emits.length ? ',\n' : ''}${emits.map(e => `\t\t${e.name}`).join(',\n')}
 \t} = $props();
 
-${examples.useTemplateVars ? `\tlet count = $state(0);\n` : ''}${examples.useComputed ? `\tlet computedValue = $derived('computed result');\n` : ''}${examples.useLifecycle ? `\t$effect(() => {\n\t\tconsole.log('${name} mounted/updated');\n\t});\n` : ''}
+${examples.useTemplateVars ? `\tlet count = $state(0);\n` : ''}${examples.useRefs ? `\tlet containerRef = $state${isTS ? '<HTMLElement | null>' : ''}(null);\n` : ''}${examples.useComputed ? `\tlet computedValue = $derived('computed result');\n` : ''}${examples.useLifecycle ? `\t$effect(() => {\n\t\tconsole.log('${name} mounted/updated', ${examples.useRefs ? 'containerRef' : ''});\n\t});\n` : ''}
 \tfunction increment() {
 \t\tcount += 1;
 \t}
 </script>
 
-<div class="${name.toLowerCase()}-container">
+<div bind:this={${examples.useRefs ? 'containerRef' : ''}} class="${name.toLowerCase()}-container">
 	<h1>{title || '${name}'}</h1>
 ${examples.useTemplateVars ? `\t<p>Count: {count}</p>\n\t<button onclick={increment}>Increment</button>\n` : ''}${emits.map(e => `\t<button onclick={() => ${e.name}()}>${e.name}</button>`).join('\n')}
 </div>`;

@@ -17,14 +17,17 @@ export const generateReact = (info: ComponentInfo, style: 'function' | 'class'):
 		if (examples.useComputed) {
 			hooks += `\tconst computedValue = useMemo(() => {\n\t\treturn 'computed result';\n\t}, []);\n\n`;
 		}
+		if (examples.useRefs) {
+			hooks += `\tconst containerRef = useRef${isTS ? '<HTMLDivElement>(null)' : '(null)'};\n\n`;
+		}
 
-		content = `import React, { ${examples.useLifecycle ? 'useEffect, ' : ''}${examples.useComputed ? 'useMemo, ' : ''}useState } from 'react';
+		content = `import React, { ${examples.useLifecycle ? 'useEffect, ' : ''}${examples.useComputed ? 'useMemo, ' : ''}${examples.useRefs ? 'useRef, ' : ''}useState } from 'react';
 
 ${propType}export const ${name}${isTS ? `: React.FC<${name}Props>` : ''} = ({ ${props.map(p => p.name).join(', ')} }) => {
 ${examples.useTemplateVars ? `\tconst [count, setCount] = useState(0);\n\n` : ''}${hooks}${emitsHandlers}
 
 	return (
-		<div className="${name.toLowerCase()}-container">
+		<div ref={${examples.useRefs ? 'containerRef' : ''}} className="${name.toLowerCase()}-container">
 			<h1>{title || '${name}'}</h1>
 ${examples.useTemplateVars ? `\t\t\t<p>Count: {count}</p>\n\t\t\t<button onClick={() => setCount(c => c + 1)}>Increment</button>\n` : ''}${emits.map(e => `\t\t\t<button onClick={on${e.name.charAt(0).toUpperCase() + e.name.slice(1)}}>${e.name}</button>`).join('\n')}
 		</div>
@@ -43,6 +46,7 @@ ${propType}${stateType}export class ${name} extends Component${isTS ? `<${name}P
 		this.state = {
 			count: 0
 		};
+		${examples.useRefs ? 'this.containerRef = React.createRef();' : ''}
 	}
 
 ${examples.useLifecycle ? `\tcomponentDidMount() {\n\t\tconsole.log('${name} mounted');\n\t}\n\n\tcomponentWillUnmount() {\n\t\tconsole.log('${name} unmounted');\n\t}\n\n` : ''}${emits.map(e => `\t${e.name}Handler = () => {\n\t\t// emit ${e.name}\n\t};`).join('\n\n')}
@@ -52,7 +56,7 @@ ${examples.useLifecycle ? `\tcomponentDidMount() {\n\t\tconsole.log('${name} mou
 		const { count } = this.state;
 
 		return (
-			<div className="${name.toLowerCase()}-container">
+			<div ref={${examples.useRefs ? 'this.containerRef' : ''}} className="${name.toLowerCase()}-container">
 				<h1>{title || '${name}'}</h1>
 ${examples.useTemplateVars ? `\t\t\t\t<p>Count: {count}</p>\n\t\t\t\t<button onClick={() => this.setState({ count: count + 1 })}>Increment</button>\n` : ''}${emits.map(e => `\t\t\t\t<button onClick={this.${e.name}Handler}>${e.name}</button>`).join('\n')}
 			</div>

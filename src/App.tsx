@@ -16,7 +16,8 @@ const DEFAULT_COMPONENT: ComponentInfo = {
 		useLifecycle: true,
 		useTemplateVars: true,
 		useDynamicProps: true,
-		useEvents: true
+		useEvents: true,
+		useRefs: true
 	}
 };
 

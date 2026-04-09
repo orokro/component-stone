@@ -11,7 +11,7 @@ export const generateAngular = (info: ComponentInfo, style: string): GeneratedFi
 			{
 				name: `${compName}.component.${ext}`,
 				language: isTS ? 'typescript' : 'javascript',
-				content: `import { Component, input, output, signal, computed, afterNextRender } from '@angular/core';
+				content: `import { Component, input, output, signal, computed, afterNextRender${examples.useRefs ? ', ViewChild, ElementRef' : ''} } from '@angular/core';
 
 @Component({
 	selector: 'app-${compName}',
@@ -22,9 +22,9 @@ export const generateAngular = (info: ComponentInfo, style: string): GeneratedFi
 export class ${name}Component {
 ${props.map(p => `\t${p.name} = input${isTS ? `<${p.type}>` : ''}(${p.defaultValue});`).join('\n')}
 ${emits.map(e => `\t${e.name} = output();`).join('\n')}
-
+${examples.useRefs ? `\t@ViewChild('container') containerRef!: ElementRef<HTMLDivElement>;\n` : ''}
 ${examples.useTemplateVars ? `\tcount = signal(0);\n` : ''}${examples.useComputed ? `\tcomputedValue = computed(() => 'computed result');\n` : ''}
-${examples.useLifecycle ? `\tconstructor() {\n\t\tafterNextRender(() => console.log('${name} rendered'));\n\t}\n` : ''}
+${examples.useLifecycle ? `\tconstructor() {\n\t\tafterNextRender(() => {\n\t\t\tconsole.log('${name} rendered'${examples.useRefs ? ', this.containerRef.nativeElement' : ''});\n\t\t});\n\t}\n` : ''}
 	increment() {
 		this.count.update(c => c + 1);
 	}
@@ -33,7 +33,7 @@ ${examples.useLifecycle ? `\tconstructor() {\n\t\tafterNextRender(() => console.
 			{
 				name: `${compName}.component.html`,
 				language: 'html',
-				content: `<div class="${compName}-container">
+				content: `<div ${examples.useRefs ? '#container ' : ''}class="${compName}-container">
 	<h1>{{ title() }}</h1>
 ${examples.useTemplateVars ? `\t<p>Count: {{ count() }}</p>\n\t<button (click)="increment()">Increment</button>\n` : ''}${emits.map(e => `\t<button (click)="${e.name}.emit()">${e.name}</button>`).join('\n')}
 </div>`

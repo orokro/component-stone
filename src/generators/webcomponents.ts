@@ -22,7 +22,7 @@ export class ${name} extends LitElement {
 ${props.map(p => `\t@property({ type: ${p.type === 'number' ? 'Number' : p.type === 'boolean' ? 'Boolean' : 'String'} }) ${p.name} = ${p.defaultValue};`).join('\n')}
 
 \t@state() count = 0;
-
+${examples.useRefs ? `\t@query('.container') containerRef!: HTMLDivElement;\n` : ''}
 \trender() {
 \t\treturn html\`
 \t\t\t<div class="container">

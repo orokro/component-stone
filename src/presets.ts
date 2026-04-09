@@ -17,7 +17,8 @@ export const PRESETS: Record<string, ComponentInfo> = {
 			useLifecycle: true,
 			useTemplateVars: true,
 			useDynamicProps: true,
-			useEvents: true
+			useEvents: true,
+			useRefs: true
 		}
 	},
 	'ChatBox': {
@@ -36,7 +37,8 @@ export const PRESETS: Record<string, ComponentInfo> = {
 			useLifecycle: true,
 			useTemplateVars: true,
 			useDynamicProps: true,
-			useEvents: true
+			useEvents: true,
+			useRefs: true
 		}
 	},
 	'DataCard': {
@@ -54,7 +56,8 @@ export const PRESETS: Record<string, ComponentInfo> = {
 			useLifecycle: true,
 			useTemplateVars: true,
 			useDynamicProps: false,
-			useEvents: true
+			useEvents: true,
+			useRefs: false
 		}
 	}
 };

@@ -173,6 +173,10 @@ export const BuilderTab: React.FC<Props> = ({ info, setInfo }) => {
 						<input type="checkbox" checked={info.examples.useEvents} onChange={e => updateExample('useEvents', e.target.checked)} />
 						<span>Show Event Usage</span>
 					</label>
+					<label className="checkbox-group">
+						<input type="checkbox" checked={info.examples.useRefs} onChange={e => updateExample('useRefs', e.target.checked)} />
+						<span>Show Template Refs</span>
+					</label>
 				</div>
 			</section>
 		</div>
